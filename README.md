@@ -1,12 +1,36 @@
 # 医疗领域 RAG 问答系统
 
-**SZ2615068 冒鑫焱 · 2026 年 01-NLP 综合作业**
+## 作者与方向
 
-[独立项目仓库](https://github.com/mao04-min/medical-rag-qa) · [实验报告](./SZ2615068-冒鑫焱-01-NLP.md) · [课程 Fork 中的作业代码](https://github.com/mao04-min/LLM-Course/tree/nlp/sz2615068-medical-qa/LLM-Course-Assignments-2026/01-NLP/submissions/SZ2615068-medical-qa)
+- 学号　SZ2615068
+- 姓名　冒鑫焱
+- 作业方向　01-NLP（自然语言处理）
+- 项目与领域　医疗领域 RAG 问答系统，支持成人高血压健康教育和模拟门诊服务的中文多轮问答。
 
-系统使用 Qwen3-0.6B、本地 SQLite 稀疏向量库和 FastAPI。问答页支持连续追问、附加长文、逐项引用、证据不足时拒答，以及打开指南对应的 PDF 页。
+## 代码与 Demo
 
-在 FastAPI 页面中，“成人高血压指南”回答健康教育问题。“模拟医院服务制度”查询 WorkBuddy 项目中的门诊流程和资料管理规范。切换资料库会开启新对话，模拟制度中的时间、材料与流程仅用于教学。
+- 目标代码仓库　[CAI-testbooks/LLM-Course](https://github.com/CAI-testbooks/LLM-Course)，目标分支为 `main`。
+- 提交代码仓库　[mao04-min/LLM-Course](https://github.com/mao04-min/LLM-Course)，作业分支为 `nlp/sz2615068-medical-qa`。
+- 独立项目仓库　[mao04-min/medical-rag-qa](https://github.com/mao04-min/medical-rag-qa)
+- 课程 PR　[查看该分支的课程 PR](https://github.com/CAI-testbooks/LLM-Course/pulls?q=is%3Apr+author%3Amao04-min+head%3Anlp%2Fsz2615068-medical-qa) · [查看本次提交与课程主分支的差异](https://github.com/CAI-testbooks/LLM-Course/compare/main...mao04-min:nlp/sz2615068-medical-qa)
+- 本次代码目录　[LLM-Course-Assignments-2026/01-NLP/submissions/SZ2615068-medical-qa/](https://github.com/mao04-min/LLM-Course/tree/nlp/sz2615068-medical-qa/LLM-Course-Assignments-2026/01-NLP/submissions/SZ2615068-medical-qa)
+- Demo　按 README 启动模型和 FastAPI 后，在本机访问 [http://127.0.0.1:8000](http://127.0.0.1:8000/)。[运行说明](./README.md#在本机运行)
+- Demo 截图　[指南多轮问答](./results/demo.png) · [模拟门诊问答与原文定位](./results/fusion-demo.png)
+- 报告　[SZ2615068-冒鑫焱-01-NLP.md](./SZ2615068-冒鑫焱-01-NLP.md)
+- 附录　[评测题集](./eval/) · [逐题结果与实验曲线](./results/)
+
+本次为 2026 年 NLP 综合作业的进度更新，通过个人 Fork 向课程仓库提交。独立仓库提供完整代码、复现步骤和实验报告。
+
+## 数据、方法与评估
+
+- 数据　从 cMedQA2 官方训练集清洗出 6,000 对问答，用于检索相似问法。健康教育回答使用 3 份指南的 10 条要点，模拟门诊问答使用 2 份教学制度的 11 个段落。
+- 数据使用　社区问答按官方研究用途在本机处理。仓库提供下载、校验与建库脚本，保留指南出处和评测记录。
+- 模型与检索　使用 Qwen3-0.6B，从 SQLite 稀疏向量检索和 BM25 返回的候选段落中选择指南证据。
+- 多轮与长上下文　追问时沿用上文的主题和适用人群。在同一道长文题的三次位置测试中，每次实际输入 34,226 tokens。证据分别放在开头、中间和末尾，三次都选中了目标段落。
+- 引用与拒答　指南回答附章节和 PDF 页码，模拟门诊回答可定位到原文段落。证据不足时拒答，涉及个人调药时提示咨询医生。
+- cMedQA2 候选排序　固定抽取 100 道官方测试题。按字符词频排序时，42 道题的首位答案符合官方标注，改用 TF-IDF 后增至 59 道，Hit@1 提高了 17 个百分点。
+- 冻结验收　34 道自建题中，回答行为和引用同时正确的题数从 22 道升到 30 道。引用 F1 从 0.578 升到 0.884，输出结论与标注证据不匹配的比例从 43.48% 降到 9.52%。
+- 融合版回归　修复已知问题后重测相同的 34 道题，答对 31 道。另测 12 道模拟门诊用例，全部通过。
 
 ![融合版的两轮模拟门诊问答与可定位的原文](results/fusion-demo.png)
 
